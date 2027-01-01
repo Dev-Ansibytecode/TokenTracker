@@ -1,0 +1,66 @@
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string NavClass(string page) => currentPage == page ? "nav-item nav-item--active" : "nav-item";
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+    var userName = User?.Identity?.Name ?? "User";
+    var userInitial = userName.Length > 0 ? userName.Substring(0, 1).ToUpperInvariant() : "U";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TokenTracker Dashboard</title>
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="branding">
+                <div class="branding-mark">T</div>
+                <div>
+                    <div class="branding-title">TokenTracker</div>
+                    <div class="branding-subtitle">Claude usage across your org</div>
+                </div>
+            </div>
+            <nav class="nav">
+                <div class="nav-section-header">OVERVIEW</div>
+                <a class="@NavClass("/Dashboard/Index")" asp-page="/Dashboard/Index"><partial name="Shared/_Icon" model="@("dashboard")" /> Dashboard</a>
+
+                <div class="nav-section-header">USAGE</div>
+                <a class="@NavClass("/Dashboard/Sessions")" asp-page="/Dashboard/Sessions"><partial name="Shared/_Icon" model="@("clock")" /> Sessions (5hr)</a>
+                <a class="@NavClass("/Dashboard/Weighted")" asp-page="/Dashboard/Weighted"><partial name="Shared/_Icon" model="@("gem")" /> Weighted Consumption</a>
+            </nav>
+            <div class="sidebar-footer">TokenTracker</div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <div class="breadcrumb">
+                    <span>TokenTracker</span>
+                    <span>/</span>
+                    <span class="breadcrumb-current">@pageTitle</span>
+                </div>
+                <div class="topbar-spacer"></div>
+                <div class="user-chip">
+                    <div class="user-avatar">@userInitial</div>
+                    <div class="user-meta">
+                        <div class="user-name">@userName</div>
+                        <div class="user-role">Viewer</div>
+                    </div>
+                </div>
+                <form method="post" asp-page="/Account/Logout" class="logout-form">
+                    <button type="submit" class="btn logout-btn"><partial name="Shared/_Icon" model="@("logout")" /> Log out</button>
+                </form>
+            </header>
+            <div class="page-body">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+    <script>window.__basePath = "@Context.Request.PathBase";</script>
+    <script src="~/js/vendor/chart.min.js" asp-append-version="true"></script>
+    <script src="~/js/api-client.js" asp-append-version="true"></script>
+    <script src="~/js/grid-page.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

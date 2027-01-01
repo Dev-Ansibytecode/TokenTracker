@@ -1,0 +1,31 @@
+<div class="card">
+    <div class="grid-toolbar">
+        <a id="grid-export-link" class="btn btn-secondary" href="#">⬇ Export to CSV</a>
+        <div class="grid-toolbar-group">
+            <label>Group by:</label>
+            <select id="grid-group-select"></select>
+        </div>
+    </div>
+    <div class="grid-table-wrap">
+        <table class="data-grid" id="grid-table">
+            <thead><tr id="grid-header-row"></tr></thead>
+            <tbody id="grid-body"></tbody>
+        </table>
+    </div>
+    <div class="pager-bar">
+        <div class="grid-toolbar-group">
+            <label>Show:</label>
+            <select id="grid-page-size-select"></select>
+        </div>
+        <div id="grid-summary-label"></div>
+        <div class="pager-controls">
+            <button type="button" class="btn btn-secondary" id="grid-first-btn">⏮</button>
+            <button type="button" class="btn btn-secondary" id="grid-prev-btn">◀</button>
+            <span>Page</span>
+            <input type="text" id="grid-page-box" value="1" />
+            <span id="grid-of-pages-label">of 1</span>
+            <button type="button" class="btn btn-secondary" id="grid-next-btn">▶</button>
+            <button type="button" class="btn btn-secondary" id="grid-last-btn">⏭</button>
+        </div>
+    </div>
+</div>

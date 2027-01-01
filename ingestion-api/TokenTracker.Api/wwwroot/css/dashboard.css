@@ -1,0 +1,1115 @@
+:root {
+    --page-bg: #F7F8FA;
+    --card-bg: #FFFFFF;
+    --card-border: #E5E7EB;
+    --accent: #18181B;
+    --accent-hover: #3F3F46;
+    --accent-soft: #F4F4F5;
+    /* Text/icon color painted onto a solid --accent fill (e.g. .btn-primary) -
+       separate from --accent-soft's text-on-tint pairing, which already
+       auto-adapts. Flipped in dark mode below since --accent itself flips
+       from near-black to near-white there. */
+    --accent-contrast: #FFFFFF;
+    --text-primary: #111827;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+    --grid-line: #EEF0F3;
+    --alt-row: #FAFAFB;
+    --icon-bg: #F3F4F6;
+    --success: #059669;
+    --success-soft: #ECFDF5;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --warning-soft: #F5F3FF;
+    --warning-text: #7C3AED;
+    --info-soft: #EFF6FF;
+    --info-text: #2563EB;
+    --card-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-pill: 999px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--page-bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+/* --- Shell -------------------------------------------------------------- */
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--card-bg);
+    border-right: 1px solid var(--card-border);
+    display: flex;
+    flex-direction: column;
+}
+
+.branding {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.branding-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #18181B, #52525B);
+    box-shadow: 0 3px 8px rgba(24, 24, 27, 0.22);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.branding-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.branding-subtitle {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+}
+
+.nav {
+    padding: 16px 12px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.nav-section-header {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    margin: 18px 0 8px 10px;
+}
+
+.nav-section-header:first-child {
+    margin-top: 4px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    margin-bottom: 2px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.nav-item svg {
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+
+.nav-item:hover {
+    background: var(--icon-bg);
+    color: var(--text-primary);
+}
+
+.nav-item--active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item--active svg {
+    opacity: 1;
+}
+
+.sidebar-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--card-border);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Topbar --------------------------------------------------------------- */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+    gap: 16px;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.breadcrumb-current {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.topbar-spacer { flex: 1; }
+
+.user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.user-meta {
+    line-height: 1.2;
+}
+
+.user-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.user-role {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-btn {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.logout-btn:hover {
+    background: var(--icon-bg);
+    color: var(--text-primary);
+}
+
+.page-body {
+    padding: 22px 24px;
+    flex: 1;
+}
+
+/* --- Page header ------------------------------------------------------ */
+
+.page-header {
+    margin-bottom: 18px;
+}
+
+.page-header-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.page-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pill-info { background: var(--info-soft); color: var(--info-text); }
+.pill-success { background: var(--success-soft); color: var(--success); }
+.pill-warning { background: var(--warning-soft); color: var(--warning-text); }
+.pill-danger { background: var(--danger-soft); color: var(--danger); }
+
+/* --- Cards ---------------------------------------------------------------- */
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 16px;
+    transition: box-shadow .15s ease;
+}
+
+.card:hover {
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.07);
+}
+
+.filter-bar {
+    margin-bottom: 16px;
+}
+
+.filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.filter-field label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+}
+
+.filter-field input, .filter-field select {
+    padding: 7px 10px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    min-width: 120px;
+    background: #fff;
+    color: var(--text-primary);
+}
+
+.rate-input {
+    width: 100px;
+    padding: 5px 8px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    background: #fff;
+    color: var(--text-primary);
+}
+
+.rate-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.filter-field input:focus, .filter-field select:focus,
+.login-field input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn-secondary {
+    background: #fff;
+    color: var(--text-secondary);
+    border-color: var(--card-border);
+}
+
+.btn-secondary:hover {
+    background: var(--icon-bg);
+    color: var(--text-primary);
+}
+
+.section-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0 0 14px 0;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* --- KPI cards ------------------------------------------------------------ */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.kpi-card {
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.kpi-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.kpi-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.kpi-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--icon-bg);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.kpi-trend {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.kpi-trend-up { color: var(--success); }
+.kpi-trend-down { color: var(--danger); }
+
+/* --- Charts --------------------------------------------------------------- */
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.charts-grid-even {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.chart-card {
+    height: 320px;
+    display: flex;
+    flex-direction: column;
+    /* Flex/grid items default to min-width:auto, so a scrollable child with an
+       explicit pixel width (see sizeScroll in dashboard-page.js) would otherwise
+       stretch this card - and the grid track and page around it - instead of
+       scrolling inside its own .chart-scroll box. */
+    min-width: 0;
+}
+
+.chart-card canvas {
+    flex: 1;
+    min-height: 0;
+}
+
+.chart-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+}
+
+.chart-card-header .section-title {
+    margin-bottom: 0;
+}
+
+.chart-select {
+    padding: 5px 8px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    background: #fff;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+/* Session labels run long (email + time range + token count) - cap and
+   ellipsize the closed control so it can't blow out .chart-card-header's
+   flex row; the full text is still there in the dropdown itself. */
+#session-picker {
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Per-session token-utilization indicator (see grid-page.js's group-header
+   rendering) - a thin bar showing how much of the 5-hour window actually
+   carried activity, since a session rarely fills the whole window. */
+.session-usage-bar {
+    display: inline-block;
+    width: 130px;
+    height: 6px;
+    background: var(--grid-line);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+.session-usage-bar-label {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    vertical-align: middle;
+}
+
+/* --- Anomalies (Dashboard) --------------------------------------------- */
+
+.anomaly-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--grid-line);
+    font-size: 12.5px;
+}
+
+.anomaly-row:last-child {
+    border-bottom: none;
+}
+
+.anomaly-sparkline-wrap {
+    flex-shrink: 0;
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+}
+
+.anomaly-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.anomaly-row-name {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.anomaly-row-meta {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.session-usage-bar-fill {
+    /* Both bar spans default to display:inline, which ignores the width
+       property entirely - without this the fill silently collapses to
+       nothing no matter what width JS sets on it. */
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+    transition: width 0.6s ease;
+}
+
+.session-usage-bar-fill--green { background: var(--success); }
+.session-usage-bar-fill--yellow { background: var(--warning-text); }
+.session-usage-bar-fill--red { background: var(--danger); }
+
+/* --- Live session tracker (Dashboard) -------------------------------- */
+
+.live-tracker-card { margin-bottom: 16px; }
+
+.live-tracker-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.live-tracker-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+#live-tracker-updated {
+    white-space: nowrap;
+}
+
+/* Small pulsing dot next to the section title - the only cue (besides the
+   "Refresh"/"Last updated" pair) that this card reflects live state rather
+   than the same static range-filtered data as the rest of the dashboard. */
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    display: inline-block;
+    box-shadow: 0 0 0 3px var(--success-soft);
+    animation: live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+.live-tracker-recommendation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--success-soft);
+    color: var(--success);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.live-tracker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+.live-tracker-show-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px;
+    background: transparent;
+    border: 1px dashed var(--card-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.live-tracker-show-more:hover {
+    background: var(--icon-bg);
+    color: var(--text-primary);
+}
+
+.live-account-card {
+    border: 1px solid var(--card-border);
+    border-left-width: 3px;
+    border-left-color: var(--card-border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    background: var(--alt-row);
+}
+
+.live-account-card--green { border-left-color: var(--success); }
+.live-account-card--yellow { border-left-color: var(--warning-text); }
+.live-account-card--red { border-left-color: var(--danger); }
+
+.live-account-card--recommended {
+    box-shadow: 0 0 0 1px var(--success);
+}
+
+.live-account-card-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.live-status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.live-status-dot--green { background: var(--success); }
+.live-status-dot--yellow { background: var(--warning-text); }
+.live-status-dot--red { background: var(--danger); }
+
+.live-account-email {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.live-account-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live-account-more {
+    text-decoration: underline dotted;
+    cursor: help;
+}
+
+.live-account-bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.live-account-bar-row .session-usage-bar {
+    width: 100%;
+    margin-left: 0;
+}
+
+.live-account-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--grid-line);
+    padding-top: 8px;
+}
+
+.live-account-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Numeric stat values right-align within their own cell, matching the
+   right-alignment convention used for numeric columns in the data-grid
+   tables. */
+.live-account-stat-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: right;
+}
+
+.live-account-stat-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+tr.group-header.group-header--clickable {
+    cursor: pointer;
+}
+
+tr.group-header.group-header--clickable:hover td {
+    background: var(--icon-bg);
+}
+
+.chart-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* A chart whose data grows with the filter range (many days, many users) scrolls
+   horizontally instead of squeezing every bar/label into the fixed card width. */
+.chart-scroll {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.chart-scroll-inner {
+    height: 100%;
+    min-width: 100%;
+}
+
+/* Chart / Table switch on the Top-N cards. */
+.chart-card-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.view-toggle {
+    display: inline-flex;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.view-toggle-btn {
+    padding: 5px 12px;
+    border: 0;
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    cursor: pointer;
+}
+
+.view-toggle-btn + .view-toggle-btn {
+    border-left: 1px solid var(--card-border);
+}
+
+.view-toggle-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.view-toggle-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.chart-table-view {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.chart-table-view[hidden] {
+    display: none;
+}
+
+/* --- Table ------------------------------------------------------------ */
+
+table.data-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+table.data-grid th, table.data-grid td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--grid-line);
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.data-grid th.text-right, table.data-grid td.text-right {
+    text-align: right;
+}
+
+table.data-grid th {
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: capitalize;
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid var(--card-border);
+}
+
+table.data-grid tbody tr:hover {
+    background: var(--alt-row);
+}
+
+tr.group-header td {
+    background: var(--accent-soft);
+    font-weight: 700;
+    color: var(--accent);
+}
+
+tr.group-header .group-count {
+    font-weight: 400;
+    color: var(--text-secondary);
+    margin-left: 6px;
+}
+
+.grid-table-wrap {
+    overflow: auto;
+    max-height: 65vh;
+}
+
+.grid-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.grid-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+}
+
+.pager-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+}
+
+.pager-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pager-controls input {
+    width: 40px;
+    text-align: center;
+    padding: 5px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+}
+
+/* --- Login ------------------------------------------------------------ */
+
+.login-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--page-bg);
+}
+
+.login-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.login-card {
+    width: 368px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 40px 34px;
+    text-align: center;
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(17, 24, 39, 0.08);
+}
+
+.login-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #18181B, #52525B);
+    box-shadow: 0 8px 18px rgba(24, 24, 27, 0.26);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 22px;
+    margin: 0 auto;
+}
+
+.login-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin-top: -6px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.login-field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-with-icon .input-icon {
+    position: absolute;
+    right: 12px;
+    display: flex;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.login-field input {
+    width: 100%;
+    padding: 10px 38px 10px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: #fff;
+}
+
+.login-error {
+    background: var(--danger-soft);
+    color: var(--danger);
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    text-align: left;
+}
+
+.login-submit {
+    width: 100%;
+    padding: 10px;
+    font-size: 13.5px;
+    margin-top: 4px;
+}
+
+.login-footnote {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page-bg: #14151A;
+        --card-bg: #1C1E26;
+        --card-border: #2A2D3A;
+        --text-primary: #E9EAF0;
+        --text-secondary: #9AA0AE;
+        --text-muted: #6B7180;
+        --grid-line: #262936;
+        --alt-row: #20222C;
+        /* Monochrome accent flips direction in dark mode: light-mode's
+           near-black accent would be invisible against this dark card
+           surface, so dark mode uses a near-white accent instead (and
+           --accent-contrast flips to dark text painted on that light fill). */
+        --accent: #F4F4F5;
+        --accent-hover: #D4D4D8;
+        --accent-soft: #2E2E33;
+        --accent-contrast: #18181B;
+        --icon-bg: #262936;
+    }
+}
+
+/* Horizontal-bar charts grow taller with the data and scroll vertically. */
+.chart-scroll.chart-scroll--y {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.chart-scroll--y .chart-scroll-inner {
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    min-height: 100%;
+}

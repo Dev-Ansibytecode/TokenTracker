@@ -1,0 +1,28 @@
+# Node (cli-hook)
+node_modules/
+npm-debug.log*
+
+# Never commit real credentials
+cli-hook/.env
+**/.env
+**/*.env
+!**/*.env.example
+Install-TokenTracker.local.ps1
+*.local.ps1
+
+# .NET (ingestion-api)
+bin/
+obj/
+*.user
+publish-output/
+publish-output-selfcontained/
+dashboard-publish-output/
+TokenTracker.Api-deploy-selfcontained/
+TokenTracker.Api-deploy-selfcontained.zip
+deploy/
+
+# Editors / OS
+.vs/
+.vscode/
+Thumbs.db
+dist-cli-hook/

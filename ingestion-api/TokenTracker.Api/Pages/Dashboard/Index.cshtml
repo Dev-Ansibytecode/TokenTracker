@@ -1,0 +1,139 @@
+@page
+@model TokenTracker.Api.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Claude Code usage across your organization";
+}
+
+<partial name="Shared/_PageHeader" />
+
+<partial name="Shared/_FilterBar" model="Model" />
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-card-top">
+            <div class="kpi-label">Usage Records</div>
+            <div class="kpi-icon"><partial name="Shared/_Icon" model="@("bolt")" /></div>
+        </div>
+        <div class="kpi-value" id="kpi-requests">0</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-card-top">
+            <div class="kpi-label">Total Tokens</div>
+            <div class="kpi-icon"><partial name="Shared/_Icon" model="@("hash")" /></div>
+        </div>
+        <div class="kpi-value" id="kpi-tokens">0</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-card-top">
+            <div class="kpi-label">Weighted Consumption</div>
+            <div class="kpi-icon"><partial name="Shared/_Icon" model="@("gem")" /></div>
+        </div>
+        <div class="kpi-value" id="kpi-weighted">0</div>
+    </div>
+</div>
+
+<div class="charts-grid-even">
+    <div class="card" id="anomalies-card">
+        <div class="section-title">Anomalies</div>
+        <div class="page-subtitle" style="margin-top:-10px; margin-bottom:14px;">A day at least 2x a person's own average in this range</div>
+        <div id="anomalies-list"></div>
+        <div id="anomalies-empty" class="page-subtitle" style="display:none;">No unusual spikes in this range.</div>
+    </div>
+    <div class="card chart-card" id="session-breakdown-card">
+        <div class="chart-card-header">
+            <div class="section-title">Token share within a session</div>
+            <select class="chart-select" id="session-picker" aria-label="Select session"></select>
+        </div>
+        <div id="session-breakdown-empty" class="page-subtitle" style="display:none;">No usage recorded for this session.</div>
+        <canvas id="chart-session-breakdown"></canvas>
+    </div>
+</div>
+
+<div class="card chart-card" style="margin-bottom:16px;">
+    <div class="section-title">Token usage over time</div>
+    <div class="chart-scroll">
+        <div class="chart-scroll-inner" id="chart-daily-trend-wrap">
+            <canvas id="chart-daily-trend"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="charts-grid-even">
+    <div class="card chart-card">
+        <div class="chart-card-header">
+            <div class="section-title">Top users by weighted consumption</div>
+            <div class="chart-card-controls">
+                <div class="view-toggle" role="group" aria-label="Top users view" data-view-toggle="top-users">
+                    <button type="button" class="view-toggle-btn active" data-view="chart" aria-pressed="true">Chart</button>
+                    <button type="button" class="view-toggle-btn" data-view="table" aria-pressed="false">Table</button>
+                </div>
+                <select class="chart-select" id="filter-top-users" aria-label="Top N users">
+                    <option value="5">Top 5</option>
+                    <option value="10" selected>Top 10</option>
+                    <option value="20">Top 20</option>
+                    <option value="0">All</option>
+                </select>
+            </div>
+        </div>
+        <div class="chart-scroll chart-scroll--y" id="chart-top-users-chartview">
+            <div class="chart-scroll-inner" id="chart-top-users-wrap">
+                <canvas id="chart-top-users"></canvas>
+            </div>
+        </div>
+        <div class="chart-table-view" id="chart-top-users-tableview" hidden></div>
+    </div>
+    <div class="card chart-card">
+        <div class="chart-card-header">
+            <div class="section-title">Top projects by weighted consumption</div>
+            <div class="chart-card-controls">
+                <div class="view-toggle" role="group" aria-label="Top projects view" data-view-toggle="top-projects">
+                    <button type="button" class="view-toggle-btn active" data-view="chart" aria-pressed="true">Chart</button>
+                    <button type="button" class="view-toggle-btn" data-view="table" aria-pressed="false">Table</button>
+                </div>
+                <select class="chart-select" id="filter-top-projects" aria-label="Top N projects">
+                    <option value="5">Top 5</option>
+                    <option value="10" selected>Top 10</option>
+                    <option value="20">Top 20</option>
+                    <option value="0">All</option>
+                </select>
+            </div>
+        </div>
+        <div class="chart-scroll chart-scroll--y" id="chart-top-projects-chartview">
+            <div class="chart-scroll-inner" id="chart-top-projects-wrap">
+                <canvas id="chart-top-projects"></canvas>
+            </div>
+        </div>
+        <div class="chart-table-view" id="chart-top-projects-tableview" hidden></div>
+    </div>
+</div>
+
+<div class="card live-tracker-card" id="live-tracker-card">
+    <div class="live-tracker-header">
+        <div>
+            <div class="section-title"><span class="live-dot" aria-hidden="true"></span>Live Session Usage Tracker</div>
+            <div class="page-subtitle" style="margin-top:-10px;">Active Claude accounts right now, and how much of their current 5-hour session is left</div>
+        </div>
+        <div class="live-tracker-controls">
+            <span class="page-subtitle" id="live-tracker-updated">Last updated: —</span>
+            <button type="button" class="btn btn-secondary" id="live-tracker-refresh-btn">
+                <partial name="Shared/_Icon" model="@("refresh")" />
+                Refresh
+            </button>
+        </div>
+    </div>
+    <div id="live-tracker-recommendation" class="live-tracker-recommendation" style="display:none;"></div>
+    <div id="live-tracker-list" class="live-tracker-grid"></div>
+    <button type="button" class="live-tracker-show-more" id="live-tracker-show-more-btn" style="display:none;"></button>
+    <div id="live-tracker-empty" class="page-subtitle" style="display:none;">No accounts have an active 5-hour session right now.</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard-page.js" asp-append-version="true"></script>
+    <script src="~/js/live-session-tracker.js" asp-append-version="true"></script>
+    <script>
+        TokenTrackerDashboard.init();
+        TokenTrackerDashboard.initSessionBreakdown();
+        TokenTrackerLiveTracker.init();
+    </script>
+}

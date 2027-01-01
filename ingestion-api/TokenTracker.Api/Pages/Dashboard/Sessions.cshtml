@@ -1,0 +1,136 @@
+@page
+@model TokenTracker.Api.Pages.Dashboard.SessionsModel
+@{
+    ViewData["Title"] = "Sessions (5hr)";
+    ViewData["Subtitle"] = "Usage grouped into rolling five-hour session windows";
+}
+
+<partial name="Shared/_PageHeader" />
+
+<div class="card chart-card" id="session-breakdown-card" style="margin-bottom:16px;">
+    <div class="chart-card-header">
+        <div class="section-title">Token share within a session</div>
+        <select class="chart-select" id="session-picker" aria-label="Select session"></select>
+    </div>
+    <div id="session-breakdown-empty" class="page-subtitle" style="display:none;">No usage recorded for this session.</div>
+    <canvas id="chart-session-breakdown"></canvas>
+</div>
+
+<partial name="Shared/_GridTable" />
+
+@section Scripts {
+    <script src="~/js/dashboard-page.js" asp-append-version="true"></script>
+    <script>
+        TokenTrackerDashboard.initSessionBreakdown();
+
+        (async () => {
+            const grid = await TokenTrackerGrid.init({
+                datasetKey: "sessions",
+                exportBasePath: "@HttpContext.Request.PathBase/dashboard/export/sessions",
+                defaultGroupTag: "SessionLabel",
+                groupTotal: (r) => (r.inputTokens || 0) + (r.outputTokens || 0),
+                // One row per distinct username within a session instead of one row
+                // per raw request - their token columns summed, with a Timing range
+                // showing when they were active. Only applies to the SessionLabel
+                // grouping itself (see grid-page.js's collapseByUsername).
+                collapseGroupByUsername: true,
+                groupOptions: [
+                    { label: "Session by email (default)", tag: "SessionLabel" },
+                    { label: "None", tag: "" },
+                    { label: "Email", tag: "EmailAddress" },
+                    { label: "User", tag: "Username" },
+                    { label: "Project", tag: "ActiveProjectName" },
+                    { label: "Model", tag: "Model" },
+                    { label: "Command Type", tag: "CommandType" },
+                    { label: "Date", tag: "DateOnly" }
+                ],
+                // Trimmed to what's actually useful for spotting who used more in a
+                // session - the full raw row (org uuid, ids, machine name, etc.) is
+                // still in the CSV export, just not on screen.
+                columns: [
+                    { key: "username", label: "Username" },
+                    { key: "model", label: "Model" },
+                    { key: "inputTokens", label: "Input Tokens" },
+                    { key: "outputTokens", label: "Output Tokens" },
+                    { key: "ioTotal", label: "Total Tokens", compute: (r) => (r.inputTokens || 0) + (r.outputTokens || 0) },
+                    { key: "timing", label: "Timing" }
+                ]
+            });
+
+            if (!grid) return;
+
+            // A dedicated filter for THIS table only (separate from the chart's
+            // own session picker above) - narrows which sessions appear here by
+            // email or by date, without a page reload. Injected right next to
+            // "Group by" rather than baked into the shared _GridTable partial,
+            // since Raw Usage/Weighted/Summary don't need it.
+            const groupByGroup = document.getElementById("grid-group-select")?.closest(".grid-toolbar-group");
+            if (!groupByGroup) return;
+
+            const rows = grid.getRows();
+            const emails = Array.from(new Set(rows.map((r) => r.emailAddress).filter(Boolean))).sort();
+
+            const emailGroup = document.createElement("div");
+            emailGroup.className = "grid-toolbar-group";
+            emailGroup.innerHTML = '<label for="session-filter-email">Email:</label>';
+            const emailSelect = document.createElement("select");
+            emailSelect.id = "session-filter-email";
+            const allOption = document.createElement("option");
+            allOption.value = "";
+            allOption.textContent = "All";
+            emailSelect.appendChild(allOption);
+            emails.forEach((email) => {
+                const opt = document.createElement("option");
+                opt.value = email;
+                opt.textContent = email;
+                emailSelect.appendChild(opt);
+            });
+            emailGroup.appendChild(emailSelect);
+
+            const dateGroup = document.createElement("div");
+            dateGroup.className = "grid-toolbar-group";
+            dateGroup.innerHTML = '<label for="session-filter-date">Date:</label>';
+            const dateInput = document.createElement("input");
+            dateInput.type = "date";
+            dateInput.id = "session-filter-date";
+            dateGroup.appendChild(dateInput);
+
+            const resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.className = "btn btn-secondary";
+            resetBtn.textContent = "Reset";
+
+            groupByGroup.before(emailGroup, dateGroup, resetBtn);
+
+            // The shared toolbar's justify-content:space-between assumes only
+            // two items (Export, Group by) - with three more squeezed in, keep
+            // Export pinned left and let the filter controls + Group by sit
+            // together on the right instead of spreading edge to edge.
+            const toolbar = groupByGroup.closest(".grid-toolbar");
+            if (toolbar) {
+                toolbar.style.justifyContent = "flex-start";
+                toolbar.style.flexWrap = "wrap";
+            }
+            document.getElementById("grid-export-link")?.style.setProperty("margin-right", "auto");
+
+            function applyFilter() {
+                const email = emailSelect.value;
+                const date = dateInput.value;
+                if (!email && !date) {
+                    grid.setRowFilter(null);
+                    return;
+                }
+                grid.setRowFilter((row) =>
+                    (!email || row.emailAddress === email) && (!date || row.dateOnly === date));
+            }
+
+            emailSelect.addEventListener("change", applyFilter);
+            dateInput.addEventListener("change", applyFilter);
+            resetBtn.addEventListener("click", () => {
+                emailSelect.value = "";
+                dateInput.value = "";
+                applyFilter();
+            });
+        })();
+    </script>
+}

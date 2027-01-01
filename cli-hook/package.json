@@ -1,0 +1,12 @@
+{
+  "name": "claude-token-tracker-cli-hook",
+  "version": "2.0.0",
+  "description": "Claude Code Stop hook — machine-wide per-turn token usage tracker. Posts to ingestion-api/POST /api/token-usage instead of writing to SQL directly, so it has zero runtime dependencies (Node's built-in http/https only) and needs no npm install on developer machines.",
+  "main": "track-token-usage.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

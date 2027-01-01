@@ -1,0 +1,43 @@
+@page
+@model TokenTracker.Api.Pages.Account.LoginModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in - TokenTracker</title>
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+</head>
+<body class="login-body">
+    <div class="login-wrap">
+        <div class="login-card card">
+            <div class="login-mark">T</div>
+            <div class="login-title">TokenTracker</div>
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="login-error">@Model.ErrorMessage</div>
+            }
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl" class="login-form">
+                <div class="login-field">
+                    <label for="login-username">Username</label>
+                    <div class="input-with-icon">
+                        <input type="text" id="login-username" name="Username" placeholder="Enter username" autocomplete="username" required />
+                        <span class="input-icon"><partial name="Shared/_Icon" model="@("user")" /></span>
+                    </div>
+                </div>
+                <div class="login-field">
+                    <label for="login-password">Password</label>
+                    <div class="input-with-icon">
+                        <input type="password" id="login-password" name="Password" placeholder="Enter password" autocomplete="current-password" required />
+                        <span class="input-icon"><partial name="Shared/_Icon" model="@("lock")" /></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary login-submit">Sign in</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

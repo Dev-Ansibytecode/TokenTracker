@@ -1,0 +1,89 @@
+@model TokenTracker.Api.Pages.Shared.DashboardPageModelBase
+@{
+    IReadOnlyList<string> OptionsFor(string column) =>
+        Model.FilterOptions.TryGetValue(column, out var values) ? values : Array.Empty<string>();
+
+    // Must return bool, not string - Razor only omits the "selected" attribute
+    // for a falsy value when the bound expression's type is bool. A string
+    // return (even "") still renders selected="" on every non-matching
+    // <option>, and HTML treats the attribute's mere presence as selected -
+    // so with several options "selected", the browser keeps only the LAST
+    // one in document order, which can disagree with Model.Username entirely.
+    bool Selected(string? current, string value) => current == value;
+}
+<form method="get" class="filter-bar card" id="filter-form" autocomplete="off">
+    <div class="filter-fields">
+        <div class="filter-field">
+            <label>FROM</label>
+            <input type="date" name="DateFrom" value="@Model.Filter.DateFrom?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="filter-field">
+            <label>TO</label>
+            <input type="date" name="DateTo" value="@Model.Filter.DateTo?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="filter-field">
+            <label>USER</label>
+            <select name="Username" autocomplete="off">
+                <option value="All" selected="@(string.IsNullOrEmpty(Model.Username) || Model.Username == "All")">All</option>
+                @foreach (var value in OptionsFor("Username"))
+                {
+                    <option value="@value" selected="@Selected(Model.Username, value)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="filter-field">
+            <label>PROJECT</label>
+            <select name="ActiveProjectName" autocomplete="off">
+                <option value="All" selected="@(string.IsNullOrEmpty(Model.ActiveProjectName) || Model.ActiveProjectName == "All")">All</option>
+                @foreach (var value in OptionsFor("ActiveProjectName"))
+                {
+                    <option value="@value" selected="@Selected(Model.ActiveProjectName, value)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="filter-field">
+            <label>MODEL</label>
+            <select name="Model" autocomplete="off">
+                <option value="All" selected="@(string.IsNullOrEmpty(Model.Model) || Model.Model == "All")">All</option>
+                @foreach (var value in OptionsFor("Model"))
+                {
+                    <option value="@value" selected="@Selected(Model.Model, value)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a class="btn btn-secondary" href="@Context.Request.PathBase@Context.Request.Path">Reset</a>
+        </div>
+    </div>
+</form>
+<script>
+    // Chromium restores a <select>'s last-picked value on a fresh page load
+    // (a distinct mechanism from autofill - autocomplete="off" doesn't
+    // reliably suppress it), independent of what the server just rendered.
+    // That's why picking a different USER, clicking Apply, and getting a
+    // real navigation to a URL with a different Username= could still show
+    // the previously-picked name in the closed box. The <option selected>
+    // ATTRIBUTE in the markup below is untouched by that browser behavior
+    // even when it overwrites the runtime .value - so re-derive the true
+    // selection from the attribute and force it back.
+    //
+    // A single DOMContentLoaded correction isn't reliable by itself: on some
+    // Chromium builds the value-restore itself runs later (around/after
+    // load, not before DOMContentLoaded), so it can silently overwrite this
+    // fix if it only runs once, early. Re-running it on "load" (after two
+    // animation frames, so it lands after any restore tied to layout/paint)
+    // and again on "pageshow" (bfcache restores, e.g. the browser Back
+    // button) closes that gap.
+    function applyIntendedSelectValues() {
+        document.querySelectorAll("#filter-form select").forEach((select) => {
+            const intended = select.querySelector("option[selected]");
+            if (intended && select.value !== intended.value) select.value = intended.value;
+        });
+    }
+    document.addEventListener("DOMContentLoaded", applyIntendedSelectValues);
+    window.addEventListener("load", () => {
+        requestAnimationFrame(() => requestAnimationFrame(applyIntendedSelectValues));
+    });
+    window.addEventListener("pageshow", applyIntendedSelectValues);
+</script>

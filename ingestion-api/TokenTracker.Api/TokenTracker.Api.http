@@ -1,0 +1,124 @@
+@TokenTracker.Api_HostAddress = http://localhost:5088
+
+# Set these to the values the API is running with. Do not commit real keys.
+@ApiKey = replace-with-TokenTracker__ApiKey
+@OtelApiKey = replace-with-TokenTracker__OtelApiKey
+
+### Liveness — no auth.
+GET {{TokenTracker.Api_HostAddress}}/health
+Accept: application/json
+
+### Usage record. The OTel key records Source 'cli', the optional browser key 'browser'.
+POST {{TokenTracker.Api_HostAddress}}/api/token-usage
+Content-Type: application/json
+X-Api-Key: {{ApiKey}}
+
+{
+  "username": "manual-test",
+  "machineName": "DEV-BOX-01",
+  "emailAddress": "dev@example.com",
+  "sessionId": "manual-session",
+  "commandType": "diagnostic-test",
+  "model": "claude-opus-5",
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "cacheCreationInputTokens": 0,
+  "cacheReadInputTokens": 0
+}
+
+### OTLP metrics path — the shape Claude Code's exporter posts.
+#
+# Path is fixed by the OTLP/HTTP spec: the exporter appends /v1/metrics to
+# OTEL_EXPORTER_OTLP_ENDPOINT, so this route cannot be renamed.
+#
+# Send this twice. Because the counters are CUMULATIVE
+# (aggregationTemporality 2), the second call must NOT change the stored
+# totals — that idempotency is what stops a 60-second export cadence from
+# multiplying a session's usage. Check with:
+#   SELECT * FROM dbo.vw_ClaudeCodeOtelUsageSummary WHERE SessionId = 'manual-otel-session';
+POST {{TokenTracker.Api_HostAddress}}/v1/metrics
+Content-Type: application/json
+X-Api-Key: {{OtelApiKey}}
+
+{
+  "resourceMetrics": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "user.email", "value": { "stringValue": "dev@example.com" } },
+          { "key": "organization.id", "value": { "stringValue": "org-uuid-1" } },
+          { "key": "user.account_uuid", "value": { "stringValue": "acct-uuid-1" } },
+          { "key": "host.name", "value": { "stringValue": "DEV-BOX-01" } },
+          { "key": "terminal.type", "value": { "stringValue": "vscode" } },
+          { "key": "project.name", "value": { "stringValue": "ExpenseTracker" } }
+        ]
+      },
+      "scopeMetrics": [
+        {
+          "metrics": [
+            {
+              "name": "claude_code.token.usage",
+              "unit": "tokens",
+              "sum": {
+                "aggregationTemporality": 2,
+                "isMonotonic": true,
+                "dataPoints": [
+                  {
+                    "attributes": [
+                      { "key": "type", "value": { "stringValue": "input" } },
+                      { "key": "model", "value": { "stringValue": "claude-opus-5" } },
+                      { "key": "query_source", "value": { "stringValue": "main" } },
+                      { "key": "session.id", "value": { "stringValue": "manual-otel-session" } }
+                    ],
+                    "startTimeUnixNano": "1700000000000000000",
+                    "timeUnixNano": "1700000060000000000",
+                    "asInt": "12500"
+                  },
+                  {
+                    "attributes": [
+                      { "key": "type", "value": { "stringValue": "output" } },
+                      { "key": "model", "value": { "stringValue": "claude-opus-5" } },
+                      { "key": "query_source", "value": { "stringValue": "main" } },
+                      { "key": "session.id", "value": { "stringValue": "manual-otel-session" } }
+                    ],
+                    "startTimeUnixNano": "1700000000000000000",
+                    "timeUnixNano": "1700000060000000000",
+                    "asInt": "3400"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "claude_code.cost.usage",
+              "unit": "USD",
+              "sum": {
+                "aggregationTemporality": 2,
+                "isMonotonic": true,
+                "dataPoints": [
+                  {
+                    "attributes": [
+                      { "key": "model", "value": { "stringValue": "claude-opus-5" } },
+                      { "key": "session.id", "value": { "stringValue": "manual-otel-session" } }
+                    ],
+                    "startTimeUnixNano": "1700000000000000000",
+                    "timeUnixNano": "1700000060000000000",
+                    "asDouble": 0.147
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+### OTLP metrics — wrong key, expects 401.
+POST {{TokenTracker.Api_HostAddress}}/v1/metrics
+Content-Type: application/json
+X-Api-Key: definitely-not-the-key
+
+{ "resourceMetrics": [] }
+
+###

@@ -1,0 +1,46 @@
+@page
+@model TokenTracker.Api.Pages.Dashboard.WeightedModel
+@{
+    ViewData["Title"] = "Weighted Consumption";
+    ViewData["Subtitle"] = "Usage weighted by per-model rate multipliers";
+}
+
+<partial name="Shared/_PageHeader" />
+<partial name="Shared/_GridTable" />
+
+@section Scripts {
+    <script>
+        TokenTrackerGrid.init({
+            datasetKey: "weightedUsage",
+            exportBasePath: "@HttpContext.Request.PathBase/dashboard/export/weighted-consumption",
+            defaultGroupTag: "DateOnly",
+            groupOptions: [
+                { label: "Date (default)", tag: "DateOnly" },
+                { label: "None", tag: "" },
+                { label: "User", tag: "Username" },
+                { label: "Email", tag: "EmailAddress" },
+                { label: "Project", tag: "ActiveProjectName" },
+                { label: "Model", tag: "Model" },
+                { label: "Source", tag: "Source" },
+                { label: "Command Type", tag: "CommandType" }
+            ],
+            // Trimmed/reordered to what matters for reviewing weighted spend -
+            // the full raw row (ip, machine, session id, etc.) is still in the
+            // CSV export, just not on screen.
+            columns: [
+                { key: "dateOnly", label: "Date" },
+                { key: "weightedConsumption", label: "Weighted Consumption" },
+                { key: "username", label: "Username" },
+                { key: "emailAddress", label: "Account Email Address" },
+                { key: "activeProjectName", label: "Project Name" },
+                { key: "model", label: "Model" },
+                { key: "createdAt", label: "Created At" },
+                { key: "fiveHourResetsAt", label: "Five Hour Resets At" },
+                { key: "inputTokens", label: "Input Tokens" },
+                { key: "outputTokens", label: "Output Tokens" },
+                { key: "cacheCreationInputTokens", label: "Cache Input Tokens" },
+                { key: "cacheReadInputTokens", label: "Cache Output Tokens" }
+            ]
+        });
+    </script>
+}

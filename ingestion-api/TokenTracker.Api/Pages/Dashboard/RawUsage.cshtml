@@ -1,0 +1,29 @@
+@page
+@model TokenTracker.Api.Pages.Dashboard.RawUsageModel
+@{
+    ViewData["Title"] = "Raw Usage";
+    ViewData["Subtitle"] = "Every tracked request, unaggregated";
+}
+
+<partial name="Shared/_PageHeader" />
+<partial name="Shared/_GridTable" />
+
+@section Scripts {
+    <script>
+        TokenTrackerGrid.init({
+            datasetKey: "rawUsage",
+            exportBasePath: "@HttpContext.Request.PathBase/dashboard/export/raw-usage",
+            defaultGroupTag: "",
+            groupOptions: [
+                { label: "None", tag: "" },
+                { label: "User", tag: "Username" },
+                { label: "Email", tag: "EmailAddress" },
+                { label: "Project", tag: "ActiveProjectName" },
+                { label: "Model", tag: "Model" },
+                { label: "Source", tag: "Source" },
+                { label: "Command Type", tag: "CommandType" },
+                { label: "Date", tag: "DateOnly" }
+            ]
+        });
+    </script>
+}

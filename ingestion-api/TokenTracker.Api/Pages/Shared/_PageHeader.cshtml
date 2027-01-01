@@ -1,0 +1,13 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "";
+    var subtitle = ViewData["Subtitle"]?.ToString() ?? "";
+}
+<div class="page-header">
+    <div class="page-header-top">
+        <h1 class="page-title">@title</h1>
+    </div>
+    @if (!string.IsNullOrEmpty(subtitle))
+    {
+        <div class="page-subtitle">@subtitle</div>
+    }
+</div>
